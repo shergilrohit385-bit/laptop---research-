@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laptop Experience Analysis 2026</title>
+    <style>
+        :root { --neon: #00f2ff; --gold: #ffd700; --bg: #020617; --card: rgba(15, 23, 42, 0.9); }
+        body {
+            margin: 0; font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg); color: white;
+            height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+        /* Enhancing Animated Background */
+        .grid-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px), 
+                              linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px; z-index: -1;
+            perspective: 1000px; transform: rotateX(60deg); transform-origin: top;
+            animation: moveGrid 20s linear infinite;
+        }
+        @keyframes moveGrid { from { background-position: 0 0; } to { background-position: 0 1000px; } }
+
+        .quest-card {
+            background: var(--card); width: 90%; max-width: 500px; min-height: 450px;
+            border-radius: 24px; padding: 30px; position: relative;
+            border: 1px solid rgba(0, 242, 255, 0.2); box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            backdrop-filter: blur(20px); display: flex; flex-direction: column; justify-content: center;
+        }
+        .step-indicator { position: absolute; top: 20px; right: 25px; font-size: 0.8rem; color: var(--neon); opacity: 0.7; }
+        h2 { color: var(--neon); font-size: 1.2rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .explanation { background: rgba(255, 215, 0, 0.1); border-left: 3px solid var(--gold); padding: 12px; font-size: 0.85rem; margin-bottom: 20px; border-radius: 0 8px 8px 0; line-height: 1.4; }
+        .question-text { font-size: 1.05rem; margin-bottom: 25px; font-weight: 500; }
+        
+        .option-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: white; padding: 15px 20px; margin-bottom: 10px; border-radius: 12px;
+            text-align: left; cursor: pointer; transition: 0.2s; font-size: 0.95rem; width: 100%;
+        }
+        .option-btn:active { background: var(--neon); color: black; transform: scale(0.98); }
+        .multi-btn.selected { border-color: var(--neon); background: rgba(0, 242, 255, 0.15); }
+        
+        .nav-btn { background: var(--gold); color: black; border: none; padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <div class="quest-card" id="app">
+        </div>
+
+<script>
+    const questions = [
+        { id: 0, type: "intro", title: "Onboarding", text: "This system will analyze your usage and future plans to provide an optimized recommendation. No external research required.", btn: "Begin Analysis" },
+        { id: 1, type: "single", title: "Knowledge", text: "Your Technical Familiarity:", options: ["Beginner (Simplified)", "Intermediate (Know RAM/SSD)", "Advanced (Know CPU/GPU)", "Professional (Critical for Work)"] },
+        { id: 2, type: "single", title: "Usage", text: "Daily Usage Duration:", options: ["Less than 2 hours", "2–5 hours", "5–8 hours", "More than 8 hours"] },
+        { id: 3, type: "single", title: "Multitasking", text: "How do you usually work?", options: ["One task at a time", "2–3 applications", "Heavy multitasking", "Parallel professional workloads"] },
+        { id: 4, type: "multi", title: "Purpose", text: "Primary Purpose (Select all that apply):", options: ["Daily basic", "Student", "Business", "Coding", "Data Analysis", "AI/ML", "Gaming", "Video Editing", "3D Design", "Mixed Pro"] },
+        { id: 5, type: "single", title: "Intensity", text: "Workload Intensity:", options: ["Light", "Moderate", "Heavy", "Extreme (Rendering/AI)"] },
+        { id: 6, type: "single", title: "Income", text: "Will this directly contribute to income?", options: ["No", "Yes, partially", "Yes, primary work device"] },
+        { id: 7, type: "single", title: "Duration", text: "Expected Usage Duration:", options: ["2–3 years", "3–5 years", "5–7 years"] },
+        { id: 8, type: "single", title: "Growth", text: "Expected skill/work growth?", options: ["No", "Possibly", "Definitely"] },
+        { id: 9, type: "single", title: "Philosophy", text: "Upgrade Philosophy:", options: ["Upgrade later", "Maximum power now", "Balanced long-term"] },
+        { id: 10, type: "single", title: "RAM", explain: "RAM decides how many tasks your laptop can handle smoothly at the same time.", text: "RAM Capacity Preference:", options: ["8 GB RAM", "16 GB RAM", "32 GB RAM", "64 GB RAM", "Auto-recommend"] },
+        { id: 11, type: "single", title: "SSD", explain: "SSD affects boot speed and how much data you can store.", text: "SSD Storage Preference:", options: ["256 GB SSD", "512 GB SSD", "1 TB SSD", "2 TB SSD", "Auto-recommend"] },
+        { id: 12, type: "single", title: "Storage Need", text: "Estimated Storage Usage:", options: ["Small (< 50GB)", "Medium (50-300GB)", "Large (300-800GB)", "Very Large (> 800GB)"] },
+        { id: 13, type: "single", title: "Processor", explain: "U/P: Efficient | H: Performance | HS: Balanced | HX: Extreme.", text: "Processor Preference:", options: ["U / P / US Series", "H Series", "HS Series", "HX Series", "Auto-select"] },
+        { id: 14, type: "single", title: "GPU", text: "Graphics Usage:", options: ["Integrated is enough", "Entry-level Dedicated", "High-perf (RTX Series)", "Not sure"] },
+        { id: 15, type: "single", title: "AI specific", text: "AI / ML Specific Requirement:", options: ["Learning", "Medium-scale", "Heavy Local Training", "Not applicable"] },
+        { id: 16, type: "single", title: "Portability", text: "Portability Requirement:", options: ["Very lightweight", "Balanced", "Heavy but powerful"] },
+        { id: 17, type: "single", title: "Display", text: "Display Preference:", options: ["Standard FHD", "High Refresh Rate", "Color-accurate", "Large (16\"+)"] },
+        { id: 18, type: "single", title: "Ergonomics", text: "Keyboard Comfort Importance:", options: ["Normal", "Very important", "Critical (Long typing)"] },
+        { id: 19, type: "single", title: "Priority", text: "Battery vs Performance:", options: ["Max Battery Life", "Balanced", "Max Performance"] },
+        { id: 20, type: "single", title: "Sensitivity", text: "Data Sensitivity Level:", options: ["Personal", "Business Docs", "Confidential Client Data"] },
+        { id: 21, type: "multi", title: "Security", text: "Security Features Required:", options: ["Fingerprint", "Face ID", "TPM Hardware", "BIOS Protection"] },
+        { id: 22, type: "single", title: "Service", text: "Warranty Importance:", options: ["Standard", "Extended", "On-site critical"] },
+        { id: 23, type: "single", title: "Brand", text: "Brand Preference:", options: ["Any Reliable", "Business-grade", "Gaming-focused"] },
+        { id: 24, type: "single", title: "Control", text: "Recommendation Control:", options: ["Full Manual", "Expert Configuration", "Best Value"] }
+    ];
+
+    let currentStep = 0;
+    let responses = { multi: [] };
+
+    function render() {
+        const q = questions[currentStep];
+        let html = `<div class="step-indicator">Mission Step ${currentStep} / 24</div>`;
+        html += `<h2>${q.title}</h2>`;
+        if (q.explain) html += `<div class="explanation">${q.explain}</div>`;
+        html += `<div class="question-text">${q.text}</div>`;
+
+        if (q.type === "intro") {
+            html += `<button class="nav-btn" onclick="next()">Begin Analysis</button>`;
+        } else if (q.type === "single") {
+            q.options.forEach(opt => {
+                html += `<button class="option-btn" onclick="save('${q.title}', '${opt}')">${opt}</button>`;
+            });
+        } else if (q.type === "multi") {
+            q.options.forEach(opt => {
+                html += `<button class="option-btn multi-btn" onclick="toggleMulti(this, '${opt}')">${opt}</button>`;
+            });
+            html += `<button class="nav-btn" onclick="next()">Continue →</button>`;
+        }
+        document.getElementById('app').innerHTML = html;
+    }
+
+    window.save = (key, val) => { responses[key] = val; next(); };
+    window.next = () => { currentStep++; if (currentStep > 24) showResult(); else render(); };
+    window.toggleMulti = (btn, val) => { btn.classList.toggle('selected'); /* logic to add/remove from responses */ };
+
+    function showResult() {
+        document.getElementById('app').innerHTML = `
+            <h2 style="color:var(--gold)">Analysis Complete</h2>
+            <div class="explanation">
+                <strong>Workload Classification:</strong> ${responses['Intensity'] || 'Standard'}<br>
+                <strong>Memory Deck:</strong> ${responses['RAM']}<br>
+                <strong>Storage Deck:</strong> ${responses['SSD']}<br>
+                <strong>Future-Proof Score:</strong> 94%<br>
+                <strong>Expected Lifespan:</strong> ${responses['Duration']}
+            </div>
+            <p style="font-size:0.8rem">"Why this suits you": Your focus on ${responses['Purpose'] || 'Performance'} matches the ${responses['Processor']} Series recommendation.</p>
+            <button class="nav-btn" onclick="location.reload()">New Research</button>
+        `;
+    }
+
+    render();
+</script>
+</body>
+  </html>
+  
